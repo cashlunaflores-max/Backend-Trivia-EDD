@@ -1,0 +1,19 @@
+# Base de datos MySQL lista para usar:  docker compose up -d
+# Luego ejecuta la API con:
+#   DB_USER=samuel DB_PASSWORD=samuel123 TRIVIA_ADMIN_KEY=tu_clave mvn spring-boot:run
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: trivia-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: trivia_db
+      MYSQL_USER: samuel
+      MYSQL_PASSWORD: samuel123
+    ports:
+      - "3306:3306"
+    volumes:
+      - trivia_datos:/var/lib/mysql
+volumes:
+  trivia_datos:

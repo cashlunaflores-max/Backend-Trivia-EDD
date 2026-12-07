@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+.vscode/
+*.log
+# Configuración local con contraseñas (nunca subir)
+application-local.properties
+.env
