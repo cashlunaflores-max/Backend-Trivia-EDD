@@ -111,8 +111,9 @@ public class IndicePreguntas {
             this.total = total;
         }
 
+        /** Un índice vacío nunca se considera válido: puede haberse construido antes de cargar las preguntas iniciales. */
         boolean caducada() {
-            return System.currentTimeMillis() - creadaEn > VIDA_MS;
+            return total == 0 || System.currentTimeMillis() - creadaEn > VIDA_MS;
         }
 
         public Pregunta buscar(long id) {
