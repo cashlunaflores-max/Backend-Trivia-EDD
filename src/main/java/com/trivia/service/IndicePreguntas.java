@@ -129,23 +129,36 @@ public class IndicePreguntas {
 
         /** Preguntas que cumplen los filtros (listas vacías o texto vacío = sin filtro). */
         public List<Pregunta> filtrar(List<String> categorias, String dificultad) {
-            Set<String> cats = new HashSet<>();
-            for (String c : categorias) {
-                cats.add(c.toLowerCase(Locale.ROOT));
-            }
-            List<Pregunta> resultado = new ArrayList<>();
-            arbol.recorrerInorden(nodo -> {
-                if (!cats.isEmpty() && !cats.contains(nodo.nombre.toLowerCase(Locale.ROOT))) {
-                    return;
+                List<Pregunta> resultado = new ArrayList<>();
+
+                // CASO 1: no se especificó categoría → todas (recorrido alfabético)
+                if (categorias == null || categorias.isEmpty()) {
+                    arbol.recorrerInorden(nodo -> agregarSiCoincide(nodo, dificultad, resultado));
+                    return resultado;
                 }
+
+                // CASO 2: se especificaron categorías → ir directo a cada una con buscar
+                Set<String> yaPedidas = new HashSet<>();
+                for (String cat : categorias) {
+                    if (cat == null) continue;
+                    String clave = cat.trim();
+                    if (clave.isEmpty() || !yaPedidas.add(clave.toLowerCase(Locale.ROOT))) continue;
+
+                    NodoCategoria nodo = arbol.buscar(new NodoCategoria(clave));   // ← buscar O(log C)
+                    if (nodo == null) continue;                                    // categoría inexistente
+                    agregarSiCoincide(nodo, dificultad, resultado);
+                }
+                return resultado;
+            }
+
+            /** Añade las preguntas del nodo que cumplen el filtro de dificultad. */
+            private static void agregarSiCoincide(NodoCategoria nodo, String dificultad, List<Pregunta> resultado) {
                 for (Pregunta q : nodo.preguntas) {
                     if (dificultad.isEmpty() || dificultad.equals(q.dificultad())) {
                         resultado.add(q);
                     }
                 }
-            });
-            return resultado;
-        }
+            }
 
         public List<CategoriaEstructura> resumenCategorias() {
             List<CategoriaEstructura> resumen = new ArrayList<>();
